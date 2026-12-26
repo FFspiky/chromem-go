@@ -1,0 +1,45 @@
+name: Fork Verify PR 148
+on:
+  push:
+    branches: ["ci/verify-pr-148"]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ["1.21", "1.22", "1.23"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          version: v1.60.3
+          args: --verbose
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ["1.21", "1.22", "1.23"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      - run: go build -v ./...
+      - run: go test -v -race ./...
+  examples:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ["1.21", "1.22", "1.23"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      - run: |
+          for ex in minimal rag-wikipedia-ollama semantic-search-arxiv-openai s3-export-import; do
+            (cd "examples/$ex" && go build -v ./...)
+          done
